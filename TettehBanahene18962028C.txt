@@ -1,0 +1,185 @@
+Exercise 7.24
+
+MariaDB [(none)]> create database projects;
+Query OK, 1 row affected (0.002 sec)
+
+MariaDB [(none)]> use projects;
+Database changed
+MariaDB [projects]> create table department (
+    ->   deptNo   VARCHAR(5)  NOT NULL,
+    ->   deptName VARCHAR(30) NOT NULL,
+    ->   mgrEmpNo VARCHAR(5)  NOT NULL,
+    ->   PRIMARY KEY (deptNo)
+    -> );
+Query OK, 0 rows affected (0.011 sec)
+
+MariaDB [projects]> describe department;
++----------+-------------+------+-----+---------+-------+
+| Field    | Type        | Null | Key | Default | Extra |
++----------+-------------+------+-----+---------+-------+
+| deptNo   | varchar(5)  | NO   | PRI | NULL    |       |
+| deptName | varchar(30) | NO   |     | NULL    |       |
+| mgrEmpNo | varchar(5)  | NO   |     | NULL    |       |
++----------+-------------+------+-----+---------+-------+
+3 rows in set (0.028 sec)
+
+MariaDB [projects]> create table employee (
+    ->   empNo    VARCHAR(5)  NOT NULL,
+    ->   fName    VARCHAR(30) NOT NULL,
+    ->   lName    VARCHAR(30) NOT NULL,
+    ->   address  VARCHAR(50),
+    ->   DOB      DATE,
+    ->   sex      CHAR(1)     CHECK (sex IN ('M','F')),
+    ->   position VARCHAR(20) CHECK (position IN ('Manager','Team Leader','Analyst','Software Developer')),
+    ->   deptNo   VARCHAR(5)  NOT NULL,
+    ->   PRIMARY KEY (empNo),
+    ->   FOREIGN KEY (deptNo) REFERENCES Department(deptNo)
+    -> );
+Query OK, 0 rows affected (0.014 sec)
+
+MariaDB [projects]> create table Project (
+    ->   projNo   VARCHAR(5)  NOT NULL,
+    ->   projName VARCHAR(30) NOT NULL,
+    ->   deptNo   VARCHAR(5)  NOT NULL,
+    ->   PRIMARY KEY (projNo),
+    ->   FOREIGN KEY (deptNo) REFERENCES Department(deptNo)
+    -> );
+Query OK, 0 rows affected (0.013 sec)
+
+MariaDB [projects]> create table WorksOn (
+    ->   empNo       VARCHAR(5) NOT NULL,
+    ->   projNo      VARCHAR(5) NOT NULL,
+    ->   dateWorked  DATE       NOT NULL,
+    ->   hoursWorked INT        CHECK (hoursWorked BETWEEN 0 AND 40),
+    ->   PRIMARY KEY (empNo, projNo, dateWorked),
+    ->   FOREIGN KEY (empNo)  REFERENCES Employee(empNo),
+    ->   FOREIGN KEY (projNo) REFERENCES Project(projNo)
+    -> );
+Query OK, 0 rows affected (0.014 sec)
+
+MariaDB [projects]> alter table Department
+    ->   ADD FOREIGN KEY (mgrEmpNo) REFERENCES Employee(empNo);
+Query OK, 0 rows affected (0.036 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [projects]> alter table department MODIFY mgrEmpNo VARCHAR(5) NULL;
+Query OK, 0 rows affected (0.033 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [projects]> insert into department (deptNo, deptName) VALUES
+    -> ('D1', 'IT'),
+    -> ('D2', 'Marketing'),
+    -> ('D3', 'Planning');
+Query OK, 3 rows affected (0.004 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [projects]> insert into employee (empNo, fName, lName, address, DOB, sex, position, deptNo) values
+    -> ('E1', 'Sally', 'Adams',   '12 Ring Rd, Accra',   '1985-03-10', 'F', 'Manager',            'D1'),
+    -> ('E2', 'David', 'Mensah',  '4 Oak St, Kumasi',    '1992-07-22', 'M', 'Software Developer', 'D1'),
+    -> ('E3', 'Mary',  'Owusu',   '9 Hill Ave, Accra',   '1980-11-05', 'F', 'Manager',            'D2'),
+    -> ('E4', 'John',  'Tetteh',  '21 Lake Rd, Tema',    '1995-01-30', 'M', 'Analyst',            'D2'),
+    -> ('E5', 'Kwame', 'Boateng', '7 Park Ln, Accra',    '1978-09-14', 'M', 'Manager',            'D3'),
+    -> ('E6', 'Ama',   'Darko',   '33 Vine St, Kumasi',  '1990-06-18', 'F', 'Team Leader',        'D3');
+Query OK, 6 rows affected (0.006 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+MariaDB [projects]> UPDATE Department SET mgrEmpNo = 'E1' WHERE deptNo = 'D1';
+Query OK, 1 row affected (0.009 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [projects]> UPDATE Department SET mgrEmpNo = 'E3' WHERE deptNo = 'D2';
+Query OK, 1 row affected (0.003 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [projects]> UPDATE Department SET mgrEmpNo = 'E5' WHERE deptNo = 'D3';
+Query OK, 1 row affected (0.003 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [projects]> alter table department MODIFY mgrEmpNo VARCHAR(5) NOT NULL;
+Query OK, 0 rows affected (0.036 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [projects]> insert into project (projNo, projName, deptNo) VALUES
+    -> ('P1', 'SCCS',        'D1'),
+    -> ('P2', 'Website',     'D1'),
+    -> ('P3', 'BrandLaunch', 'D2'),
+    -> ('P4', 'CityPlan',    'D3');
+Query OK, 4 rows affected (0.005 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+MariaDB [projects]> insert into workson (empNo, projNo, dateWorked, hoursWorked) VALUES
+    -> ('E1', 'P1', '2026-01-10', 20),
+    -> ('E1', 'P2', '2026-01-11', 15),
+    -> ('E2', 'P1', '2026-01-10', 35),
+    -> ('E3', 'P3', '2026-01-12', 40),
+    -> ('E4', 'P3', '2026-01-12', 25),
+    -> ('E5', 'P4', '2026-01-13', 30),
+    -> ('E6', 'P4', '2026-01-13', 18);]
+Query OK, 7 rows affected (0.008 sec)
+Records: 7  Duplicates: 0  Warnings: 0
+
+SELECT * FROM Department' at line 1
+MariaDB [projects]> SELECT * FROM Department;
++--------+-----------+----------+
+| deptNo | deptName  | mgrEmpNo |
++--------+-----------+----------+
+| D1     | IT        | E1       |
+| D2     | Marketing | E3       |
+| D3     | Planning  | E5       |
++--------+-----------+----------+
+3 rows in set (0.011 sec)
+
+Exercise 7.25
+
+MariaDB [projects]> CREATE VIEW FemaleManagedProjects AS
+    -> SELECT p.projNo, p.projName, p.deptNo
+    -> FROM Project p, Department d, Employee e
+    -> WHERE p.deptNo = d.deptNo
+    ->   AND d.mgrEmpNo = e.empNo
+    ->   AND e.sex = 'F'
+    -> ORDER BY p.projNo;
+Query OK, 0 rows affected (0.018 sec)
+
+MariaDB [projects]> SELECT * FROM FemaleManagedProjects;
++--------+-------------+--------+
+| projNo | projName    | deptNo |
++--------+-------------+--------+
+| P1     | SCCS        | D1     |
+| P2     | Website     | D1     |
+| P3     | BrandLaunch | D2     |
++--------+-------------+--------+
+3 rows in set (0.014 sec)
+
+Exercise 7.26
+MariaDB [projects]> CREATE VIEW EmpProjectDetails AS
+    -> SELECT e.empNo, e.fName, e.lName, p.projName, w.hoursWorked
+    -> FROM Employee e, Project p, WorksOn w
+    -> WHERE e.empNo = w.empNo
+    ->   AND p.projNo = w.projNo;
+Query OK, 0 rows affected (0.008 sec)
+
+MariaDB [projects]> SELECT * FROM EmpProjectDetails;
++-------+-------+---------+-------------+-------------+
+| empNo | fName | lName   | projName    | hoursWorked |
++-------+-------+---------+-------------+-------------+
+| E1    | Sally | Adams   | SCCS        |          20 |
+| E1    | Sally | Adams   | Website     |          15 |
+| E2    | David | Mensah  | SCCS        |          35 |
+| E3    | Mary  | Owusu   | BrandLaunch |          40 |
+| E4    | John  | Tetteh  | BrandLaunch |          25 |
+| E5    | Kwame | Boateng | CityPlan    |          30 |
+| E6    | Ama   | Darko   | CityPlan    |          18 |
++-------+-------+---------+-------------+-------------+
+7 rows in set (0.004 sec)
+
+Exercise 7.27
+
+a. It displays all tuples and attributes in the emproject view.
+b. Since projNo is an attribute on emproject it will select the whole projNo attribute and filter it, and returns any tuple that contains 'SCCS'
+c. Since empNo is an attribute on emproject, it counts the number of tuples where empNo is 'E1'
+d. It returns each of the Employee's number and how many hours they've worked
+
+Exercise 7.28
+Insertions can be done using the view alone, but deletions need the Part table.
+A materialized view stores its results, so it must be updated whenever the part table changes.
+If a new part costs more than £1000, add its partNo to the view but if such a part is deleted, you usually have to check the Part table, because the same part might still cost more than £1000 under another contract, so its partNo should stay in the view.
